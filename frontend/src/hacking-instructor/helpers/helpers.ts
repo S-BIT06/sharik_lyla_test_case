@@ -31,30 +31,31 @@ export async function sleep (timeInMs: number): Promise<void> {
   })
 }
 
-export function waitForInputToHaveValue (inputSelector: string, value: string, options: any = { ignoreCase: true, replacement: [] }) {
+export function waitForInputToHaveValue (inputSelector: string, value: string, options: any = {}) {
+  const mergedOptions = { ignoreCase: true, replacement: [], ...options }
   return async () => {
     const inputElement: HTMLInputElement = document.querySelector(
       inputSelector
     )
 
-    if (options.replacement?.length === 2) {
+    if (mergedOptions.replacement?.length === 2) {
       if (!config) {
         const res = await fetch('/rest/admin/application-configuration')
         const json = await res.json()
         config = json.config
       }
-      const propertyChain = options.replacement[1].split('.')
+      const propertyChain = mergedOptions.replacement[1].split('.')
       let replacementValue = config
       for (const property of propertyChain) {
         replacementValue = replacementValue[property]
       }
-      value = value.replace(options.replacement[0], replacementValue)
+      value = value.replace(mergedOptions.replacement[0], replacementValue)
     }
 
     while (true) {
-      if (options.ignoreCase && inputElement.value.toLowerCase() === value.toLowerCase()) {
+      if (mergedOptions.ignoreCase && inputElement.value.toLowerCase() === value.toLowerCase()) {
         break
-      } else if (!options.ignoreCase && inputElement.value === value) {
+      } else if (!mergedOptions.ignoreCase && inputElement.value === value) {
         break
       }
       await sleep(100)
@@ -62,16 +63,17 @@ export function waitForInputToHaveValue (inputSelector: string, value: string, o
   }
 }
 
-export function waitForInputToNotHaveValue (inputSelector: string, value: string, options = { ignoreCase: true }) {
+export function waitForInputToNotHaveValue (inputSelector: string, value: string, options: any = {}) {
+  const mergedOptions = { ignoreCase: true, ...options }
   return async () => {
     const inputElement: HTMLInputElement = document.querySelector(
       inputSelector
     )
 
     while (true) {
-      if (options.ignoreCase && inputElement.value.toLowerCase() !== value.toLowerCase()) {
+      if (mergedOptions.ignoreCase && inputElement.value.toLowerCase() !== value.toLowerCase()) {
         break
-      } else if (!options.ignoreCase && inputElement.value !== value) {
+      } else if (!mergedOptions.ignoreCase && inputElement.value !== value) {
         break
       }
       await sleep(100)
@@ -79,7 +81,8 @@ export function waitForInputToNotHaveValue (inputSelector: string, value: string
   }
 }
 
-export function waitForInputToNotHaveValueAndNotBeEmpty (inputSelector: string, value: string, options = { ignoreCase: true }) {
+export function waitForInputToNotHaveValueAndNotBeEmpty (inputSelector: string, value: string, options: any = {}) {
+  const mergedOptions = { ignoreCase: true, ...options }
   return async () => {
     const inputElement: HTMLInputElement = document.querySelector(
       inputSelector
@@ -87,9 +90,9 @@ export function waitForInputToNotHaveValueAndNotBeEmpty (inputSelector: string, 
 
     while (true) {
       if (inputElement.value !== '') {
-        if (options.ignoreCase && inputElement.value.toLowerCase() !== value.toLowerCase()) {
+        if (mergedOptions.ignoreCase && inputElement.value.toLowerCase() !== value.toLowerCase()) {
           break
-        } else if (!options.ignoreCase && inputElement.value !== value) {
+        } else if (!mergedOptions.ignoreCase && inputElement.value !== value) {
           break
         }
       }
